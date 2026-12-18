@@ -117,6 +117,8 @@ export class Reassembler {
   private lastSeq: number | null = null;
   private recent: number[] = [];
   private decoded = new Map<number, { text: string; end: number }>();
+  /** Statements whose fragments are all here but do not decode: never inflated twice. */
+  private undecodable = new Set<number>();
 
   constructor(options: { dictionary: Dictionary }) {
     this.dictionary = options.dictionary;
@@ -212,6 +214,7 @@ export class Reassembler {
     this.msgId = msgId;
     this.packets = new Map();
     this.decoded = new Map();
+    this.undecodable = new Set();
     this.lastSeq = null;
   }
 
@@ -224,6 +227,7 @@ export class Reassembler {
   private statementAt(seq: number): { text: string; end: number } | null {
     const cached = this.decoded.get(seq);
     if (cached) return cached;
+    if (this.undecodable.has(seq)) return null;
     const first = this.packets.get(seq);
     if (!first || first.header.cont) return null;
     const bodies = [first.body];
@@ -247,6 +251,7 @@ export class Reassembler {
     try {
       text = decodeBody(joined, first.header.compressed, this.dictionary);
     } catch {
+      this.undecodable.add(seq);
       return null;
     }
     const stmt = { text, end };

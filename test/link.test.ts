@@ -98,3 +98,22 @@ describe("one statement per packet over a simulated LoRa link", () => {
     }
   });
 });
+
+describe("radio failures", () => {
+  it("finishes with delivered false when the radio stops accepting packets (unplugged)", async () => {
+    const clock = new VirtualClock();
+    let sends = 0;
+    const radio = {
+      send: () => (++sends > 2 ? Promise.reject(new Error("device unplugged")) : Promise.resolve()),
+      onReceive: () => () => undefined,
+    };
+    const sender = new LinkSender({ radio, clock, dictionary, msgId: 9 });
+    sender.push(PROGRAM);
+    const done = sender.end();
+    await clock.runUntilIdle();
+    const result = await done;
+    expect(result.delivered).toBe(false);
+    expect(result.error).toMatch(/unplugged/);
+    expect(result.rounds).toBe(0);
+  });
+});

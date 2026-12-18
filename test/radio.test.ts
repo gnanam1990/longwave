@@ -66,6 +66,21 @@ describe("loopback LoRa link (simulated, no radio)", () => {
     expect(link.log.map((e) => e.delivered)).toEqual([true, false, true]);
   });
 
+  it("decides loss while a packet is on air, not when it is queued", async () => {
+    const clock = new VirtualClock();
+    let antennaPulled = false;
+    const link = createLoopbackLink({ clock, drop: ({ from }) => from === "base" && antennaPulled });
+    const got: number[] = [];
+    link.handheld.onReceive((p) => got.push(p[0]));
+    for (const n of [0, 1, 2, 3]) void link.base.send(new Uint8Array([n]));
+    const toa = timeOnAirMs(onAirBytes(1), PRESETS.LONG_FAST);
+    clock.setTimeout(() => (antennaPulled = true), toa * 1.5);
+    clock.setTimeout(() => (antennaPulled = false), toa * 2.5);
+    await clock.runUntilIdle();
+    expect(got).toEqual([0, 2, 3]);
+    expect(link.stats().lost).toBe(1);
+  });
+
   it("can reorder and duplicate deliveries, deterministically from a seed", async () => {
     const run = async () => {
       const clock = new VirtualClock();

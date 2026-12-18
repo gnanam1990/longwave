@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { decodeAck, decodeHeader, encodeHeader, HEADER_BYTES, MAX_PACKET, WireError } from "../src/wire/header";
 import { segmentProgram } from "../src/wire/segment";
-import { buildDictionary, decodeBody, encodeBody } from "../src/wire/codec";
+import pako from "pako";
+import { buildDictionary, decodeBody, encodeBody, MAX_STATEMENT_BYTES } from "../src/wire/codec";
 import { Packetizer, Reassembler } from "../src/wire/packets";
 import { longwaveLibrary } from "../src/library";
 
@@ -92,6 +93,14 @@ describe("dictionary compression", () => {
     const { body, compressed } = encodeBody("a=1\n", dict);
     expect(compressed).toBe(false);
     expect(decodeBody(body, compressed, dict)).toBe("a=1\n");
+  });
+
+  it("refuses a body that inflates past one statement's limit (deflate bomb)", () => {
+    const bomb = pako.deflateRaw(new Uint8Array(4 * 1024 * 1024).fill(97), { level: 9, dictionary: dict.bytes });
+    expect(bomb.length).toBeLessThan(8 * 1024);
+    expect(() => decodeBody(bomb, true, dict)).toThrow(/limit/);
+    const justUnder = pako.deflateRaw(new Uint8Array(MAX_STATEMENT_BYTES).fill(97), { dictionary: dict.bytes });
+    expect(decodeBody(justUnder, true, dict)).toHaveLength(MAX_STATEMENT_BYTES);
   });
 
   it("round-trips non-ASCII text", () => {

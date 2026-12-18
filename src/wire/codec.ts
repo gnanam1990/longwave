@@ -55,11 +55,28 @@ export function encodeBody(text: string, dictionary: Dictionary): { body: Uint8A
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
+/** No single statement may inflate past this; a hostile packet cannot make the handheld allocate more. */
+export const MAX_STATEMENT_BYTES = 16 * 1024;
+
+function inflateCapped(body: Uint8Array, dictionary: Dictionary): Uint8Array {
+  const out = new Uint8Array(MAX_STATEMENT_BYTES);
+  let size = 0;
+  const inflater = new pako.Inflate({ raw: true, dictionary: dictionary.bytes, chunkSize: 4096 });
+  inflater.onData = (chunk: Uint8Array) => {
+    if (size + chunk.length > MAX_STATEMENT_BYTES) throw new WireError(`statement inflates past the ${MAX_STATEMENT_BYTES}-byte limit`);
+    out.set(chunk, size);
+    size += chunk.length;
+  };
+  inflater.push(body, true);
+  if (inflater.err || !inflater.ended) throw new WireError(`cannot inflate body: ${inflater.msg || "truncated"}`);
+  return out.subarray(0, size);
+}
+
 export function decodeBody(body: Uint8Array, compressed: boolean, dictionary: Dictionary): string {
   try {
-    const raw = compressed ? pako.inflateRaw(body, { dictionary: dictionary.bytes }) : body;
-    return decoder.decode(raw);
+    return decoder.decode(compressed ? inflateCapped(body, dictionary) : body);
   } catch (e) {
+    if (e instanceof WireError) throw e;
     throw new WireError(`cannot decode body: ${(e as Error).message ?? e}`);
   }
 }

@@ -5,7 +5,9 @@ import { factStatements, type Facts } from "./facts";
 /**
  * What a model's program may do on Longwave. The program travels over a slow radio and is
  * drawn on a handheld, so it is small, and it may only arrange components:
- * - no number literals (every figure is a fact reference, f_...), and no new f_ names;
+ * - no number literals, no digits in any script inside strings, and no operators (arithmetic,
+ *   comparison, ternary, member access): every figure is a bare fact reference, f_...;
+ * - no new f_ names;
  * - only facts the base station has; no Query, Mutation, @OpenUrl, @Set, @Reset or @Run;
  * - a Button may only use @ToAssistant to open one of the fixed screens;
  * - size caps sized for LoRa (about ten full packets).
@@ -25,8 +27,17 @@ const IDENT = kind("a");
 const TYPE = kind("A");
 const AT = kind("@A");
 const LPAREN = kind("(");
+/** The only token kinds a model program may use: names, components, strings, lists, calls, @ToAssistant. */
+const ALLOWED = new Set((tokenize('a = B("s", [c], @E("x"))\n') as Token[]).map((t) => t.t).concat(NUMBER));
+const DIGIT = /\p{N}/u;
 
 const fail = (reason: string): Validation => ({ ok: false, reason });
+
+/** Names a disallowed token for the fallback reason, without echoing model text at length. */
+function describe(tokens: Token[], i: number): string {
+  const after = tokens[i + 1]?.v;
+  return `after ${tokens[i - 1]?.v ?? "start"}${after === undefined ? "" : ` (before ${after})`}`.slice(0, 60);
+}
 
 function shape(node: unknown, depth = 1): { nodes: number; depth: number } {
   if (Array.isArray(node)) return node.map((n) => shape(n, depth)).reduce((a, b) => ({ nodes: a.nodes + b.nodes, depth: Math.max(a.depth, b.depth) }), { nodes: 0, depth: 0 });
@@ -51,7 +62,9 @@ export function validateAnswer(program: string, facts: Facts): Validation {
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i];
     if (tok.t === NUMBER) return fail(`number literal ${tok.v}: figures must be fact references`);
+    if (!ALLOWED.has(tok.t)) return fail(`operator ${describe(tokens, i)} is not allowed: figures must be fact references`);
     if (tok.t === STRING && String(tok.v).length > LIMITS.maxString) return fail(`string longer than ${LIMITS.maxString} chars`);
+    if (tok.t === STRING && DIGIT.test(String(tok.v))) return fail("a string contains a digit: figures must be fact references");
     if (tok.t === TYPE && (tok.v === "Query" || tok.v === "Mutation")) return fail(`${tok.v} is not allowed on the handheld`);
     if (tok.t === AT) {
       if (tok.v !== "ToAssistant") return fail(`@${tok.v} is not allowed on the handheld`);

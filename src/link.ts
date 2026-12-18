@@ -13,6 +13,8 @@ export interface SendResult {
   rounds: number;
   /** What the handheld was still missing when the sender stopped. */
   missing: number[];
+  /** Set when the radio refused a packet (for example, it was unplugged); the send stops there. */
+  error?: string;
 }
 
 export interface SenderOptions {
@@ -45,6 +47,7 @@ export class LinkSender {
   private rounds = 0;
   private retransmits = 0;
   private missing: number[] = [];
+  private failure: string | null = null;
   private finish: (r: SendResult) => void = () => undefined;
   private readonly unsubscribe: () => void;
 
@@ -72,12 +75,15 @@ export class LinkSender {
     const { seq } = decodeHeader(packet);
     if (!retransmit) this.sent[seq] = packet;
     this.o.onPacket?.(packet, retransmit);
-    this.lastTx = this.o.radio.send(packet);
+    this.lastTx = this.o.radio.send(packet).catch((e: unknown) => {
+      this.failure ??= (e as Error)?.message ?? String(e);
+    });
   }
 
   private afterRound() {
     this.state = "sending";
     void this.lastTx.then(() => {
+      if (this.failure !== null) return this.done(false);
       if (this.state !== "sending") return;
       this.state = "awaiting";
       this.timer = this.o.clock.setTimeout(() => this.retry([this.lastSeq]), this.o.ackTimeoutMs);
@@ -127,6 +133,7 @@ export class LinkSender {
       retransmits: this.retransmits,
       rounds: this.rounds,
       missing: delivered ? [] : this.missing,
+      ...(this.failure !== null ? { error: this.failure } : {}),
     });
   }
 }

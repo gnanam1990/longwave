@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Longwave: OpenUI over LoRa</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Longwave <span>OpenUI over a LoRa mesh, one statement per packet</span></h1>
+      <p class="badges">
+        <span id="mode" class="badge replay">REPLAY</span>
+        <span id="linkmode" class="badge sim">SIMULATED LINK (no radio)</span>
+        <span class="badge data">SYNTHETIC DATA</span>
+      </p>
+    </header>
+    <main>
+      <section class="base" aria-label="Base station">
+        <h2>Base station</h2>
+        <form id="askform">
+          <label for="question">Question from the handheld</label>
+          <div class="row">
+            <input id="question" maxlength="200" value="who hasn't checked in?" autocomplete="off" />
+            <button type="submit">Send</button>
+          </div>
+        </form>
+        <div class="row chips">
+          <button type="button" data-q="is there water?">Water</button>
+          <button type="button" data-q="is the north pass open?">Trails</button>
+          <button type="button" data-q="when does the storm hit?">Weather</button>
+          <button type="button" data-q="who hasn't checked in?">Team</button>
+        </div>
+        <div class="row controls">
+          <label>Preset
+            <select id="preset">
+              <option value="LONG_FAST" selected>LongFast</option>
+              <option value="MEDIUM_FAST">MediumFast</option>
+              <option value="SHORT_FAST">ShortFast</option>
+              <option value="LONG_SLOW">LongSlow</option>
+            </select>
+          </label>
+          <label>Speed
+            <select id="speed">
+              <option value="1" selected>real time</option>
+              <option value="4">4x</option>
+              <option value="20">20x</option>
+            </select>
+          </label>
+          <label class="toggle"><input type="checkbox" id="antenna" /> Pull the antenna</label>
+        </div>
+        <p id="stats" class="stats"></p>
+        <ol id="log" class="log" aria-live="polite"></ol>
+        <details class="serial">
+          <summary>Real radios (experimental, untested)</summary>
+          <p>Connect a Meshtastic node over Web Serial (Chrome or Edge). Run the base role on one computer and the handheld role on another. Check your licence and region settings first.</p>
+          <div class="row">
+            <select id="role"><option value="base">base</option><option value="handheld">handheld</option></select>
+            <button type="button" id="serial">Connect node</button>
+            <button type="button" id="reset">Reset meter</button>
+          </div>
+        </details>
+      </section>
+      <section class="handheld" aria-label="Handheld">
+        <div class="phone">
+          <div class="statusbar"><span>LoRa</span><span id="counter">waiting</span></div>
+          <p id="banner" class="banner" hidden></p>
+          <div id="screen" class="screen"></div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
