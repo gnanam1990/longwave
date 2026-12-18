@@ -1,0 +1,44 @@
+{
+  "name": "longwave",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An OpenUI Lang renderer over a LoRa mesh: one statement per packet, rendered on a handheld web page.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node scripts/build-web.mjs",
+    "conformance": "tsx src/conformance/cli.ts",
+    "demo": "tsx src/cli.ts demo",
+    "longwave": "tsx src/cli.ts",
+    "start": "tsx src/base/server.ts"
+  },
+  "keywords": [
+    "openui",
+    "openui-lang",
+    "lora",
+    "meshtastic",
+    "renderer",
+    "radio"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@openuidev/lang-core": "1.3.1",
+    "pako": "^2.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.29.0"
+}
