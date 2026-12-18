@@ -14,6 +14,7 @@ export interface AnswerResult {
 
 export interface AnswerOptions {
   env: Record<string, string | undefined>;
+  /** Defaults to the data snapshot time (the demo data is synthetic and frozen). */
   now?: Date;
   data?: CampData;
   fetch?: typeof globalThis.fetch;
@@ -89,7 +90,8 @@ async function callModel(question: string, facts: Facts, o: AnswerOptions): Prom
  */
 export async function answer(question: string, o: AnswerOptions): Promise<AnswerResult> {
   const q = clean(question);
-  const facts = computeFacts(o.data ?? DEMO_DATA, o.now ?? new Date());
+  const data = o.data ?? DEMO_DATA;
+  const facts = computeFacts(data, o.now ?? new Date(data.asOfIso));
   const topic = topicOf(q);
   const live = o.env.GENERATION_MODE === "live" && o.env.THESYS_API_KEY && o.env.MODEL_NAME;
   if (!live) return replay(topic, facts);

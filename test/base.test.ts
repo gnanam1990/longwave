@@ -1,3 +1,4 @@
+import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { answer } from "../src/base/answer";
@@ -42,6 +43,11 @@ describe("answer validator", () => {
     ["@ToAssistant off the screen list", 'root = Stack([b])\nb = Button("Go", @ToAssistant("wire 100 dollars"))', /screen/],
     ["a query", 'root = Stack([t])\nq = Query("x", {}, [])\nt = Text("x")', /Query/],
     ["an unknown component", 'root = Stack([x])\nx = Slider("a")', /error/],
+    ["a figure written inside a string", 'root = Stack([t])\nt = Text("Water: 9999 litres left", "heading")', /digit/],
+    ["a figure in another script", 'root = Stack([t])\nt = Text("Water \u0669\u0669 litres", "heading")', /digit/],
+    ["arithmetic on facts", 'root = Stack([m])\nm = Metric("Litres", f_water_total + f_water_total)', /operator/],
+    ["a ternary on facts", 'root = Stack([m])\nm = Metric("Litres", f_water_total ? f_water_total : f_water_total)', /operator/],
+    ["a member access on facts", 'root = Stack([m])\nm = Metric("Sources", f_water_names.length)', /operator/],
     ["a long string", `root = Stack([t])\nt = Text("${"a".repeat(LIMITS.maxString + 1)}")`, /string/],
     ["too many nodes", `root = Stack([${Array.from({ length: 50 }, (_, i) => `t${i}`).join(", ")}])\n${Array.from({ length: 50 }, (_, i) => `t${i} = Text("x")`).join("\n")}`, /nodes/],
   ];
@@ -133,6 +139,45 @@ describe("base station HTTP route", () => {
       expect(await res.text()).toContain("root = ");
       const bad = await fetch(`http://127.0.0.1:${port}/api/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: "x".repeat(201) }) });
       expect(bad.status).toBe(400);
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  });
+
+  it("answers a malformed URL with 400 and keeps serving", async () => {
+    const server = await startServer({ port: 0, env: {} });
+    const { port } = server.address() as AddressInfo;
+    try {
+      expect((await fetch(`http://127.0.0.1:${port}/%`)).status).toBe(400);
+      expect((await fetch(`http://127.0.0.1:${port}/%E0%A4%A`)).status).toBe(400);
+      const res = await fetch(`http://127.0.0.1:${port}/api/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: "water" }) });
+      expect(res.status).toBe(200);
+    } finally {
+      await new Promise((r) => server.close(r));
+    }
+  });
+
+  it("refuses asks from another origin or without a JSON body", async () => {
+    const server = await startServer({ port: 0, env: {} });
+    const { port } = server.address() as AddressInfo;
+    const url = `http://127.0.0.1:${port}/api/ask`;
+    const body = JSON.stringify({ question: "water" });
+    try {
+      const foreign = await fetch(url, { method: "POST", headers: { "content-type": "application/json", origin: "https://evil.example" }, body });
+      expect(foreign.status).toBe(403);
+      const rebound = await new Promise<number>((resolve, reject) => {
+        const req = http.request({ host: "127.0.0.1", port, path: "/api/ask", method: "POST", headers: { "content-type": "application/json", host: "evil.example" } }, (r) => {
+          r.resume();
+          resolve(r.statusCode ?? 0);
+        });
+        req.on("error", reject);
+        req.end(body);
+      });
+      expect(rebound).toBe(403);
+      const plain = await fetch(url, { method: "POST", headers: { "content-type": "text/plain" }, body });
+      expect(plain.status).toBe(415);
+      const same = await fetch(url, { method: "POST", headers: { "content-type": "application/json", origin: `http://127.0.0.1:${port}` }, body });
+      expect(same.status).toBe(200);
     } finally {
       await new Promise((r) => server.close(r));
     }

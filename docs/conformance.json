@@ -1,0 +1,273 @@
+{
+  "fixtures": "vendor/openui-spec/fixtures/1.0",
+  "level1": {
+    "total": 59,
+    "passed": 59,
+    "failures": []
+  },
+  "level2": {
+    "total": 12,
+    "passed": 12,
+    "failures": []
+  },
+  "overTheAir": {
+    "total": 58,
+    "passed": 58,
+    "failures": []
+  },
+  "air": {
+    "packets": 171,
+    "sourceBytes": 6069,
+    "payloadBytes": 4893,
+    "airtimeMs": 105805.82399999998
+  },
+  "cases": {
+    "actions/001-several-actions": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/002-one-action": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/003-event-context-any-value": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/004-event-form-state-per-action": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/006-query-rerun-on-state": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/007-mutation-run": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/008-tool-not-found-stops-plan": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/009-custom-action": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/010-one-action-by-reference": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "actions/011-action-list-is-data": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "editing/001-replace-and-add": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "editing/002-delete-and-gc": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "editing/003-state-delete": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "editing/005-fenced-patch": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "editing/006-no-root-statement-no-gc": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/001-root-statement": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/002-first-calls-root-component": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/003-root-component-later": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/004-root-not-a-component": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/005-first-is-state-declaration": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/006-ternary-root-multiline": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "entry/007-no-root-component-call": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/001-unknown-component-dropped": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/002-unknown-function-null": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/003-no-root-unresolved-root": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/005-shape-missing-required-metric": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/006-null-required-dropped": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/007-type-mismatch-enum": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/008-type-mismatch-bare-list": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/009-excess-args-dropped": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/010-inline-reserved-array": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/012-validate-array-elements": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/013-validate-component-slot-data": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "errors/014-function-literal-args": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/001-kind-classify": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/003-ref-cycle": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/004-duplicate-later-wins": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/005-op-coerce-values": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/006-member-pluck-and-null": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/008-builtin-sort-locale": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/010-function-registered": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/011-function-null-required-arg": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "evaluation/012-kind-query-dollar-name": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/003-fence-multiple-joined": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/004-comment-strip": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/005-lex-escapes": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/006-lex-minus-and-skip": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/008-expr-precedence-and-keys": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/009-member-digits-field": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "grammar/010-roundtrip-tree": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "state/001-store-auto-declare": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "state/002-binding-two-way": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "state/003-form-scope": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "state/004-form-page-level": {
+      "level1": "pass",
+      "overTheAir": "pass",
+      "level2": "pass"
+    },
+    "state/005-validation-rules": {
+      "level1": "pass"
+    },
+    "streaming/001-worked-example": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "streaming/003-multiline-ternary-across-chunks": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "streaming/005-fence-arrives-late": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    },
+    "streaming/006-truncated-string-escape": {
+      "level1": "pass",
+      "overTheAir": "pass"
+    }
+  }
+}

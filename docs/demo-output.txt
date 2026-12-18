@@ -1,0 +1,46 @@
+question: "who hasn't checked in?" -> team screen, REPLAY mode
+Longwave demo: "who hasn't checked in?"
+link: SIMULATED LongFast (SF11, 250 kHz), no radio involved
+fault: packet #3 is lost the first time it is sent ("pull the antenna")
+
+  0.00s  base  ->   #0    36 B deflate      queued
+  0.00s  base  ->   #1    32 B deflate      queued
+  0.00s  base  ->   #2    35 B deflate      queued
+  0.00s  base  ->   #3    30 B deflate      queued
+  0.00s  base  ->   #4    41 B deflate      queued
+  0.00s  base  ->   #5    67 B deflate      queued
+  0.00s  base  ->   #6    46 B deflate      queued
+  0.00s  base  ->   #7    23 B raw          queued
+  0.00s  base  ->   #8    41 B deflate      queued
+  0.00s  base  ->   #9    49 B deflate      queued
+  0.00s  base  ->   #10   36 B raw     ack? queued
+  0.68s  handheld   1 statement on screen
+  1.32s  handheld   2 statements on screen
+  2.00s  handheld   3 statements on screen
+  3.37s  handheld   4 statements on screen  missing #3
+  4.26s  handheld   5 statements on screen  missing #3
+  5.02s  handheld   6 statements on screen  missing #3
+  5.58s  handheld   7 statements on screen  missing #3
+  6.30s  handheld   8 statements on screen  missing #3
+  7.07s  handheld   9 statements on screen  missing #3
+  7.75s  handheld   10 statements on screen  missing #3
+  8.18s  base  <-   ack: has 10, missing #3
+  8.18s  base  ->   #3    30 B deflate ack? RESEND
+  8.82s  handheld   11 statements on screen  COMPLETE
+  9.26s  base  <-   ack: has 11, missing none
+
+Handheld screen:
+  | TEAM CHECK-INS
+  | ==============
+  | Overdue teams: 1
+  | + Overdue
+  |   Team      
+  |   Team Heron
+  | Team          Hours since check-in
+  | Team Kestrel  0.8                 
+  | Team Heron    7.3                 
+  | Team Wren     2.5                 
+  | [ Back to overview ]
+
+Delivered: 11 packets, 1 resent, 1 lost on air, 9.3 s airtime (estimate), 2.6% of an hour's EU 868 duty-cycle budget
+wrote out\demo/screen.html, packets.json, program.oui

@@ -5,6 +5,8 @@
  */
 export interface CampData {
   camp: string;
+  /** When this snapshot was taken. The demo data is frozen at this time. */
+  asOfIso: string;
   overdueAfterHours: number;
   waterSources: { name: string; litres: number }[];
   trails: { name: string; status: "open" | "closed" | "caution" }[];
@@ -14,6 +16,7 @@ export interface CampData {
 
 export const DEMO_DATA: CampData = {
   camp: "Ridge Camp",
+  asOfIso: "2026-12-18T09:00:00Z",
   overdueAfterHours: 6,
   waterSources: [
     { name: "North tank", litres: 120 },

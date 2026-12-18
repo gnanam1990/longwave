@@ -77,16 +77,27 @@ export function createLoopbackLink(options: LoopbackOptions) {
       airtimeMs += toa;
       // Draw every random number each time, so one option does not shift another's sequence.
       const [r1, r2, r3, r4] = [random(), random(), random(), random()];
-      const lost = options.drop ? options.drop({ from, index, packet }) : r1 < (options.loss ?? 0);
-      const delayedMs = !lost && r2 < (options.reorder ?? 0) ? toa * (1 + 2 * r4) : 0;
-      const duplicated = !lost && r3 < (options.duplicate ?? 0);
-      log.push({ at: start, from, bytes: packet.length, airtimeMs: toa, delivered: !lost, duplicated, delayedMs });
+      const delayedMs = r2 < (options.reorder ?? 0) ? toa * (1 + 2 * r4) : 0;
+      const duplicated = r3 < (options.duplicate ?? 0);
+      const event: AirEvent = { at: start, from, bytes: packet.length, airtimeMs: toa, delivered: true, duplicated, delayedMs };
+      log.push(event);
       const copy = packet.slice();
-      if (!lost) clock.setTimeout(() => deliver(to, copy), end + delayedMs - clock.now());
-      if (duplicated) {
-        airtimeMs += toa; // the relay's rebroadcast uses the channel too
-        clock.setTimeout(() => deliver(to, copy), end + delayedMs + toa - clock.now());
-      }
+      // Loss is decided when the packet has finished its airtime, so pulling the antenna
+      // mid-message loses the packets that were on air, not the ones already queued.
+      clock.setTimeout(() => {
+        const lost = options.drop ? options.drop({ from, index, packet: copy }) : r1 < (options.loss ?? 0);
+        if (lost) {
+          event.delivered = false;
+          event.duplicated = false;
+          return;
+        }
+        if (delayedMs > 0) clock.setTimeout(() => deliver(to, copy), delayedMs);
+        else deliver(to, copy);
+        if (duplicated) {
+          airtimeMs += toa; // the relay's rebroadcast uses the channel too
+          clock.setTimeout(() => deliver(to, copy), delayedMs + toa);
+        }
+      }, end - clock.now());
       return new Promise<void>((resolve) => clock.setTimeout(resolve, end - clock.now()));
     },
     onReceive(handler) {
